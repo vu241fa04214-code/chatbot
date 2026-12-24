@@ -9,7 +9,7 @@ from google.genai import errors, types
 load_dotenv()
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.8-flash"
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
 
 # Input and safety limits
 MAX_MESSAGE_LENGTH = 8000
@@ -187,7 +187,11 @@ def chat():
             )
         return jsonify({"reply": reply}), 200
     except errors.APIError as err:
-        app.logger.warning("Gemini APIError (code=%s)", getattr(err, "code", None))
+        app.logger.warning(
+            "Gemini APIError (code=%s): %s",
+            getattr(err, "code", None),
+            getattr(err, "message", str(err)),
+        )
         message, status = map_api_error(err)
         return jsonify({"error": message}), status
     except (ConnectionError, TimeoutError, OSError):
